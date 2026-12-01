@@ -7,7 +7,8 @@ def fetch_pagespeed_metrics(website_url: str) -> dict:
     if not website_url.startswith(("http://", "https://")):
         website_url = f"https://{website_url}"
 
-    endpoint = "https://googleapis.com"
+    # Build full PageSpeed Insights API v5 endpoint cleanly
+    endpoint = "https://googleapis.com" + "/pagespeedonline/v5/runPagespeed"
     params = {
         "url": website_url,
         "strategy": "mobile",
