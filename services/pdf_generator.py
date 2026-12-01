@@ -5,34 +5,41 @@ from fpdf import FPDF
 
 
 class AuditPDF(FPDF):
-    def __init__(self, business_name: str):
+    def __init__(self, business_name: str, brand_name: str = "LocalRank Insights"):
         super().__init__()
         self.business_name = business_name
+        self.brand_name = brand_name
 
     def header(self):
+        # Left side: Your Agency / Fiverr Brand Name
         self.set_font("Helvetica", "B", 10)
+        self.set_text_color(30, 64, 175)
+        self.cell(90, 8, _sanitize_text(self.brand_name.upper()), align="L")
+
+        # Right side: Client Audit Title
+        self.set_font("Helvetica", "", 9)
         self.set_text_color(100, 116, 139)
         self.cell(
-            0,
+            90,
             8,
-            _sanitize_text(f"Local SEO & Google Business Profile Audit | {self.business_name}"),
+            _sanitize_text(f"GBP & Local SEO Audit | {self.business_name}"),
             align="R",
             new_x="LMARGIN",
             new_y="NEXT",
         )
+        self.set_draw_color(203, 213, 225)
         self.line(15, 18, 195, 18)
-        self.ln(4)
+        self.ln(5)
 
     def footer(self):
         self.set_y(-15)
         self.set_font("Helvetica", "I", 8)
         self.set_text_color(148, 163, 184)
-        self.cell(
-            0,
-            10,
-            f"Generated on {datetime.now().strftime('%B %d, %Y')}  |  Page {self.page_no()}",
-            align="C",
+        footer_text = (
+            f"Prepared exclusively by {self.brand_name}  |  "
+            f"{datetime.now().strftime('%B %d, %Y')}  |  Page {self.page_no()}"
         )
+        self.cell(0, 10, _sanitize_text(footer_text), align="C")
 
 
 def _sanitize_text(text: str) -> str:
@@ -58,11 +65,9 @@ def _draw_competitor_table(pdf: FPDF, seo_data: dict, pagespeed_data: dict):
     client = seo_data.get("client", {})
     competitors = seo_data.get("top_competitors", [])
 
-    # Column widths summing to 180mm (A4 width 210mm - 15mm left - 15mm right)
     col_widths = [64, 24, 26, 42, 24]
     headers = ["Business Name", "Rating", "Reviews", "Primary Category", "Website"]
 
-    # Header Row
     pdf.set_x(pdf.l_margin)
     pdf.set_fill_color(30, 64, 175)
     pdf.set_text_color(255, 255, 255)
@@ -71,7 +76,6 @@ def _draw_competitor_table(pdf: FPDF, seo_data: dict, pagespeed_data: dict):
         pdf.cell(width, 8, title, border=1, align="C", fill=True)
     pdf.ln()
 
-    # Build Rows: Client first (highlighted), then Top 3 Competitors
     rows = [
         {
             "label": f"[YOU] {client.get('title') or 'Client Business'}",
@@ -116,7 +120,6 @@ def _draw_competitor_table(pdf: FPDF, seo_data: dict, pagespeed_data: dict):
         pdf.cell(col_widths[4], 7.5, row["website"], border=1, align="C", fill=True)
         pdf.ln()
 
-    # Compact Website Health Callout Bar underneath table
     perf = pagespeed_data.get("mobile_performance_score", "N/A")
     seo_sc = pagespeed_data.get("technical_seo_score", "N/A")
     lcp = pagespeed_data.get("largest_contentful_paint", "N/A")
@@ -137,8 +140,9 @@ def create_audit_pdf(
     report_md: str,
     seo_data: dict | None = None,
     pagespeed_data: dict | None = None,
+    brand_name: str = "LocalRank Insights",
 ) -> bytes:
-    pdf = AuditPDF(business_name)
+    pdf = AuditPDF(business_name, brand_name=brand_name)
     pdf.set_left_margin(15)
     pdf.set_right_margin(15)
     pdf.set_auto_page_break(auto=True, margin=18)
@@ -156,11 +160,9 @@ def create_audit_pdf(
     pdf.multi_cell(pdf.epw, 7, _sanitize_text(f"Target Market: {city}"), new_x="LMARGIN", new_y="NEXT")
     pdf.ln(4)
 
-    # Render Side-by-Side Competitor Table
     if seo_data:
         _draw_competitor_table(pdf, seo_data, pagespeed_data or {})
 
-    # Render AI Strategy & Deliverables
     for raw_line in report_md.splitlines():
         line = _sanitize_text(raw_line.strip())
 
