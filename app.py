@@ -55,7 +55,13 @@ if submitted:
 
         with st.spinner("3/3 Generating custom Local SEO strategy..."):
             report_md = generate_seo_audit(raw_maps_data, pagespeed_data, target_keyword, city, openai_key)
-            pdf_bytes = create_audit_pdf(business_name, city, report_md)
+            pdf_bytes = create_audit_pdf(
+                business_name=business_name,
+                city=city,
+                report_md=report_md,
+                seo_data=raw_maps_data,
+                pagespeed_data=pagespeed_data
+            )
 
         st.success("Audit Complete!")
 
