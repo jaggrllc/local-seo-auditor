@@ -1,7 +1,8 @@
 import requests
 
 def fetch_local_seo_data(business_name: str, city: str, target_keyword: str, serpapi_key: str) -> dict:
-    base_url = "https://serpapi.com"
+    # Build full endpoint path cleanly
+    base_url = "https://serpapi.com" + "/search.json"
     
     # 1. Fetch Client Profile
     client_params = {
