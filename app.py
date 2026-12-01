@@ -26,11 +26,16 @@ def check_password() -> bool:
 if not check_password():
     st.stop()
 
-# --- 2. MAIN APPLICATION ---
-st.title("📍 Data-Backed Google Business Profile Auditor")
+# --- 2. SIDEBAR SETTINGS & BRANDING ---
+st.sidebar.header("⚙️ Agency Branding & Keys")
+default_brand = st.secrets.get("BRAND_NAME", "LocalRank Insights")
+brand_name = st.sidebar.text_input("Agency / Fiverr Brand Name", value=default_brand)
 
 openai_key = st.secrets.get("OPENAI_API_KEY") or st.sidebar.text_input("OpenAI API Key", type="password")
 serpapi_key = st.secrets.get("SERPAPI_API_KEY") or st.sidebar.text_input("SerpApi Key", type="password")
+
+# --- 3. MAIN APPLICATION ---
+st.title("📍 Data-Backed Google Business Profile Auditor")
 
 with st.form("audit_form"):
     col1, col2, col3 = st.columns(3)
@@ -60,7 +65,8 @@ if submitted:
                 city=city,
                 report_md=report_md,
                 seo_data=raw_maps_data,
-                pagespeed_data=pagespeed_data
+                pagespeed_data=pagespeed_data,
+                brand_name=brand_name
             )
 
         st.success("Audit Complete!")
