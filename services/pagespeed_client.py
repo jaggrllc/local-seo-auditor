@@ -15,7 +15,10 @@ def fetch_pagespeed_metrics(website_url: str) -> dict:
     }
 
     try:
-        res = requests.get(endpoint, params=params, timeout=30).json()
+        response = requests.get(endpoint, params=params, timeout=30)
+        response.raise_for_status()
+        res = response.json()
+        
         categories = res.get("lighthouseResult", {}).get("categories", {})
         audits = res.get("lighthouseResult", {}).get("audits", {})
 
