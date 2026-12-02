@@ -11,12 +11,10 @@ class AuditPDF(FPDF):
         self.brand_name = brand_name
 
     def header(self):
-        # Left side: Your Agency / Fiverr Brand Name
         self.set_font("Helvetica", "B", 10)
         self.set_text_color(30, 64, 175)
         self.cell(90, 8, _sanitize_text(self.brand_name.upper()), align="L")
 
-        # Right side: Client Audit Title
         self.set_font("Helvetica", "", 9)
         self.set_text_color(100, 116, 139)
         self.cell(
@@ -148,7 +146,6 @@ def create_audit_pdf(
     pdf.set_auto_page_break(auto=True, margin=18)
     pdf.add_page()
 
-    # Title Banner
     pdf.set_x(pdf.l_margin)
     pdf.set_font("Helvetica", "B", 18)
     pdf.set_text_color(15, 23, 42)
